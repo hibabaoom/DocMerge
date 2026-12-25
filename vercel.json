@@ -1,0 +1,57 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "docmerge": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "app:app",
+      "functions": {
+        "app.py": {
+          "maxDuration": 300,
+          "includeFiles": "{templates/**,static/**}",
+          "excludeFiles": "{tests/**,uploads/**,outputs/**,blob-service/**,.venv/**,__pycache__/**,error.log}"
+        }
+      }
+    },
+    "blob_upload": {
+      "root": "blob-service/"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/blob/(.*)",
+      "destination": {
+        "service": "blob_upload"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "docmerge"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "docmerge"
+      }
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
+}
+  }
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f5">
+  <meta name="description" content="Upload images or PDFs, describe what you need, and download your DocMerge result.">
+  <title>DocMerge — a little more clarity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav shell" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="DocMerge home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none"><path d="M11 5.75h9.1L27 12.7v17.55H11V5.75Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M20 6v7h7M15 19h8M15 23.5h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 9.75v21h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span>doc<span class="brand-accent">merge</span></span>
+      </a>
+      <span class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span> A calmer way to get things done</span>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <p class="eyebrow"><span class="eyebrow-line"></span> Your files, with a little more clarity</p>
+      <h1>From upload <em>to outcome.</em></h1>
+      <p class="intro-copy">Add your files, tell us what you have in mind, and let DocMerge prepare a result just for you.</p>
+    </div>
+
+    <form class="workflow" id="processing-form" action="/api/process" method="post" enctype="multipart/form-data" data-upload-mode="{{ upload_mode }}" novalidate>
+      <section class="workflow-section" aria-labelledby="upload-title">
+        <div class="section-rail" aria-hidden="true"><span>01</span></div>
+        <div class="section-card">
+          <div class="section-heading">
+            <div class="section-title-wrap">
+              <span class="section-kicker">FIRST THINGS FIRST</span>
+              <h2 id="upload-title">Upload your files</h2>
+            </div>
+            <span class="section-caption">JPG · JPEG · PNG · PDF</span>
+          </div>
+          {% if upload_access_required %}
+          <div class="access-gate" id="access-gate">
+            <label for="access-code">Enter your upload access code</label>
+            <div class="access-row">
+              <input id="access-code" name="access_code" type="password" autocomplete="current-password" minlength="12" required>
+              <button class="button button-dark" id="verify-access" type="button">Unlock uploads</button>
+            </div>
+            <p class="access-note">Your access code is checked securely and is never stored in this browser.</p>
+            <p class="section-status" id="access-status" aria-live="polite"></p>
+          </div>
+          {% endif %}
+          <div id="upload-controls" {% if upload_access_required %}hidden{% endif %}>
+            <input class="visually-hidden" id="file-input" name="files" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" multiple aria-label="Choose JPG, JPEG, PNG, or PDF files">
+            <div class="drop-zone" id="drop-zone" role="group" tabindex="0" aria-label="Drag files here or browse your device">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none"><path d="M24 31V12m0 0-7 7m7-7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 28v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <span class="drop-title">Drop your files here</span>
+              <span class="drop-copy">or <button class="browse-button" id="browse-files" type="button">Browse files</button></span>
+              <span class="upload-hint">Select one or more JPG, JPEG, PNG, or PDF files</span>
+            </div>
+            <div class="file-list" id="file-list" aria-live="polite" hidden></div>
+            <p class="section-status" id="upload-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow-section" aria-labelledby="instructions-title">
+        <div class="section-rail" aria-hidden="true"><span>02</span></div>
+        <div class="section-card">
+          <div class="section-heading">
+            <div class="section-title-wrap">
+              <span class="section-kicker">MAKE IT YOURS</span>
+              <h2 id="instructions-title">Please enter text</h2>
+            </div>
+            <span class="section-caption">Tell us what you need</span>
+          </div>
+          <label class="visually-hidden" for="instructions">Describe what you want DocMerge to do with your uploaded files</label>
+          <textarea id="instructions" name="instructions" placeholder="Describe what you want DocMerge to do with your uploaded files..." rows="5" required></textarea>
+          <div class="process-row">
+            <p class="process-note">For example: extract an image, clean it up, or normalize its appearance.</p>
+            <button class="button button-dark" id="process-files" type="submit" disabled>
+              <span class="process-button-label">Process files</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="section-status process-status" id="process-status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="workflow-section result-section" id="result-section" aria-labelledby="result-title" hidden>
+        <div class="section-rail section-rail-last" aria-hidden="true"><span>03</span></div>
+        <div class="section-card">
+          <div class="section-heading">
+            <div class="section-title-wrap">
+              <span class="section-kicker">READY FOR YOU</span>
+              <h2 id="result-title">Your result</h2>
+            </div>
+            <span class="result-ready"><span aria-hidden="true">✓</span> Processing complete</span>
+          </div>
+          <div class="result-preview" id="result-preview">
+            <img id="result-image" alt="Your processed image" hidden>
+            <iframe id="result-pdf" title="Your processed PDF result" hidden></iframe>
+          </div>
+          <div class="result-actions">
+            <p class="result-filename" id="result-filename"></p>
+            <a class="button button-dark download-button" id="download-result" href="#" download>
+              Download result <span class="button-arrow" aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner shell">
+      <span>doc<span class="brand-accent">merge</span></span>
+      <span>Made for a little more breathing room.</span>
+    </div>
+  </footer>
+  <script src="/static/js/script.js" defer></script>
+</body>
+</html>
