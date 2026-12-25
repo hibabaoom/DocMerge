@@ -5,3 +5,4 @@ pytesseract
 Pillow
 opencv-python-headless
 PyMuPDF
+jinja2
